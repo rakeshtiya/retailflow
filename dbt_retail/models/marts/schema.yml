@@ -1,0 +1,75 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: >
+      Customer dimension table with RFM segmentation and lifetime value metrics.
+      Grain: One row per customer.
+    columns:
+      - name: customer_key
+        description: "Surrogate key"
+        tests:
+          - not_null
+          - unique
+      - name: customer_id
+        description: "Natural key from source system"
+        tests:
+          - not_null
+          - unique
+      - name: lifetime_revenue
+        description: "Total revenue from all orders"
+        tests:
+          - not_null
+      - name: customer_tier
+        description: "RFM-based customer segment"
+        tests:
+          - accepted_values:
+              values: ['Champions', 'Loyal', 'New Customers', 'At Risk', 'Cant Lose', 'Need Attention']
+
+  - name: dim_products
+    description: >
+      Product dimension with sales performance metrics.
+      Grain: One row per product.
+    columns:
+      - name: product_key
+        description: "Surrogate key"
+        tests:
+          - not_null
+          - unique
+      - name: unit_price
+        description: "Current selling price"
+        tests:
+          - not_null
+
+  - name: fct_orders
+    description: >
+      Order fact table with revenue measures and dimensional references.
+      Grain: One row per order.
+    columns:
+      - name: order_key
+        description: "Surrogate key"
+        tests:
+          - not_null
+          - unique
+      - name: total_amount
+        description: "Gross order total"
+        tests:
+          - not_null
+      - name: net_revenue
+        description: "Revenue after discounts and shipping"
+
+  - name: fct_daily_sales
+    description: >
+      Daily sales aggregation with moving averages and cumulative metrics.
+      Grain: One row per calendar day.
+      Powers the executive dashboard.
+    columns:
+      - name: order_date
+        description: "Calendar date"
+        tests:
+          - not_null
+          - unique
+      - name: gross_revenue
+        description: "Total gross revenue for the day"
+        tests:
+          - not_null

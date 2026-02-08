@@ -1,0 +1,21 @@
+retailflow:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('WAREHOUSE_HOST', 'localhost') }}"
+      port: "{{ env_var('WAREHOUSE_PORT', '5432') | int }}"
+      user: "{{ env_var('WAREHOUSE_USER', 'retailflow') }}"
+      pass: "{{ env_var('WAREHOUSE_PASSWORD', 'retailflow_pass') }}"
+      dbname: "{{ env_var('WAREHOUSE_DB', 'retailflow_warehouse') }}"
+      schema: staging
+      threads: 4
+    prod:
+      type: postgres
+      host: "{{ env_var('WAREHOUSE_HOST') }}"
+      port: "{{ env_var('WAREHOUSE_PORT') | int }}"
+      user: "{{ env_var('WAREHOUSE_USER') }}"
+      pass: "{{ env_var('WAREHOUSE_PASSWORD') }}"
+      dbname: "{{ env_var('WAREHOUSE_DB') }}"
+      schema: staging
+      threads: 8

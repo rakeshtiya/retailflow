@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: int_order_items_enriched
+    description: >
+      Enriched order line items joined with product details and order context.
+      This ephemeral model serves as the foundation for all mart-level aggregations.
+    columns:
+      - name: order_item_key
+        description: "Surrogate key from staging"
+      - name: item_profit
+        description: "Line-level profit: revenue minus COGS"

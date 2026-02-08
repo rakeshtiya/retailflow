@@ -1,0 +1,115 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw_data
+    description: "Raw data landing zone - ingested from CSV files"
+    tables:
+      - name: raw_customers
+        description: "Raw customer data from CRM export"
+        columns:
+          - name: customer_id
+            description: "Unique customer identifier"
+            tests:
+              - not_null
+              - unique
+          - name: email
+            description: "Customer email address"
+            tests:
+              - not_null
+
+      - name: raw_products
+        description: "Raw product catalog data"
+        columns:
+          - name: product_id
+            description: "Unique product identifier"
+            tests:
+              - not_null
+              - unique
+
+      - name: raw_orders
+        description: "Raw order transaction data"
+        columns:
+          - name: order_id
+            description: "Unique order identifier"
+            tests:
+              - not_null
+              - unique
+          - name: customer_id
+            description: "Reference to customer"
+            tests:
+              - not_null
+              - relationships:
+                  to: source('raw', 'raw_customers')
+                  field: customer_id
+
+      - name: raw_order_items
+        description: "Raw order line items"
+        columns:
+          - name: order_item_id
+            description: "Unique line item identifier"
+            tests:
+              - not_null
+              - unique
+          - name: order_id
+            description: "Reference to parent order"
+            tests:
+              - not_null
+              - relationships:
+                  to: source('raw', 'raw_orders')
+                  field: order_id
+
+models:
+  - name: stg_customers
+    description: "Staged customer data with standardized types and derived fields"
+    columns:
+      - name: customer_key
+        description: "Surrogate key for customer dimension"
+        tests:
+          - not_null
+          - unique
+      - name: customer_id
+        description: "Natural key from source system"
+        tests:
+          - not_null
+      - name: email
+        description: "Lowercase, trimmed email"
+        tests:
+          - not_null
+
+  - name: stg_products
+    description: "Staged product data with profit calculations"
+    columns:
+      - name: product_key
+        description: "Surrogate key for product dimension"
+        tests:
+          - not_null
+          - unique
+      - name: unit_price
+        description: "Product selling price"
+        tests:
+          - not_null
+      - name: profit_margin_pct
+        description: "Profit margin as percentage"
+
+  - name: stg_orders
+    description: "Staged order data with date dimensions and revenue metrics"
+    columns:
+      - name: order_key
+        description: "Surrogate key for order fact"
+        tests:
+          - not_null
+          - unique
+      - name: total_amount
+        description: "Order total including shipping"
+        tests:
+          - not_null
+
+  - name: stg_order_items
+    description: "Staged order line items with calculated amounts"
+    columns:
+      - name: order_item_key
+        description: "Surrogate key for line item"
+        tests:
+          - not_null
+          - unique

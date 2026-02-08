@@ -1,0 +1,33 @@
+# Core
+apache-airflow==2.8.1
+psycopg2-binary==2.9.9
+sqlalchemy==1.4.52
+
+# Data Processing
+pandas==2.2.0
+numpy==1.26.4
+
+# Data Generation
+faker==22.5.1
+
+# dbt
+dbt-core==1.7.8
+dbt-postgres==1.7.8
+
+# Data Quality
+great-expectations==0.18.8
+
+# API & Web
+requests==2.31.0
+
+# Dashboard
+streamlit==1.31.0
+plotly==5.18.0
+
+# Testing
+pytest==8.0.0
+pytest-cov==4.1.0
+
+# Utilities
+python-dotenv==1.0.1
+pyyaml==6.0.1
